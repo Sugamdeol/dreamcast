@@ -137,6 +137,14 @@
     return withGuard;
   }
 
+  /* A standalone view still keeps model HTML in a sandboxed, opaque-origin
+     iframe. The wrapper itself contains no untrusted script. */
+  function standalone(html) {
+    var srcdoc = String(html || "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&#39;");
+    return "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><style>html,body,iframe{margin:0;width:100%;height:100%;border:0;display:block;background:#000}</style></head><body><iframe title=\"Generated game\" sandbox=\"allow-scripts allow-pointer-lock\" srcdoc=\"" + srcdoc + "\"></iframe></body></html>";
+  }
+
   /* Share link: the whole game rides in the fragment, so the link needs no
      server and the game is exactly the one that was checked. */
   function encodeShare(idea, html) {
@@ -217,7 +225,7 @@
 
   return {
     LIMITS: LIMITS, extractHtml: extractHtml, inspect: inspect, title: title,
-    harness: harness, encodeShare: encodeShare, decodeShare: decodeShare,
-    clip: clip
+    harness: harness, standalone: standalone,
+    encodeShare: encodeShare, decodeShare: decodeShare, clip: clip
   };
 });
