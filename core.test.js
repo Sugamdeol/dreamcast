@@ -119,6 +119,20 @@ test("the harness is injected even without a head element", () => {
   assert.ok(h.includes("<canvas"));
 });
 
+test("standalone games stay in an opaque-origin sandbox with escaped srcdoc", () => {
+  const html = '<!doctype html><script>var q = "quoted";</script>';
+  const page = D.standalone(html);
+  assert.match(page, /<iframe[^>]*sandbox="allow-scripts allow-pointer-lock"/);
+  assert.doesNotMatch(page, /allow-same-origin/);
+  assert.ok(page.includes("&lt;script&gt;"));
+  const app = require("node:fs").readFileSync(require.resolve("./app.js"), "utf8");
+  assert.doesNotMatch(app, /window\.open\(|\.document\.write\(/);
+  assert.ok(app.includes('link.rel = "noopener noreferrer"'));
+  assert.ok(app.includes("URL.createObjectURL(new Blob([page]"));
+  assert.match(page, /srcdoc="&lt;!doctype html&gt;&lt;script&gt;var q = &quot;quoted&quot;;&lt;\/script&gt;"/);
+  assert.doesNotMatch(page, /<\/iframe><script>/);
+});
+
 test("a share token round-trips the game exactly", () => {
   const token = D.encodeShare("a frog game", GOOD);
   const back = D.decodeShare(token);

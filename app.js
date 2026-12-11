@@ -380,10 +380,17 @@
 
   function openGame() {
     if (!state.game) return;
-    var w = window.open("", "_blank");
-    if (!w) { say("The browser blocked the new tab. Allow pop-ups for this page.", "err"); return; }
-    w.document.write(state.game.html);
-    w.document.close();
+    var page = D.standalone(state.game.html);
+    var url = URL.createObjectURL(new Blob([page], { type: "text/html" }));
+    var link = document.createElement("a");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.hidden = true;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
   }
 
   function restoreFromLink() {
